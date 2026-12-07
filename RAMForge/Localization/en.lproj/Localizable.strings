@@ -1,0 +1,271 @@
+/* RAMForge English Localization */
+
+"app.name" = "RAMForge";
+"app.tagline" = "iOS 27 Memory & System Pressure Laboratory";
+
+/* Tabs */
+"tab.monitor" = "Monitor";
+"tab.stress" = "Stress";
+"tab.reports" = "Reports";
+"tab.guide" = "Guide";
+"tab.settings" = "Settings";
+
+/* Common */
+"common.start" = "Start Test";
+"common.stop" = "Stop";
+"common.pause" = "Pause";
+"common.resume" = "Resume";
+"common.emergency_release" = "Emergency Free";
+"common.cancel" = "Cancel";
+"common.confirm" = "Confirm";
+"common.copy" = "Copy";
+"common.copied" = "Copied";
+"common.share" = "Share";
+"common.export" = "Export";
+"common.import" = "Import";
+"common.delete" = "Delete";
+"common.clear_all" = "Clear All";
+"common.save" = "Save";
+"common.load" = "Load";
+"common.run" = "Run";
+"common.rerun" = "Re-run";
+"common.done" = "Done";
+"common.search" = "Search";
+"common.yes" = "Yes";
+"common.no" = "No";
+"common.mb" = "MB";
+"common.gb" = "GB";
+"common.seconds_short" = "s";
+"common.minutes_short" = "m";
+
+/* Status */
+"status.idle" = "Idle";
+"status.running" = "Running";
+"status.paused" = "Paused";
+"status.stopping" = "Stopping";
+"status.completed" = "Completed";
+"status.safety_stopped" = "Safety Stopped";
+"status.oom_recovered" = "OOM Recovered";
+
+/* Dashboard */
+"dashboard.title" = "Live Telemetry";
+"dashboard.density.simple" = "Simple";
+"dashboard.density.full" = "Full";
+"dashboard.oom_banner.title" = "Previous Session Terminated by Jetsam (OOM)";
+"dashboard.oom_banner.body" = "Last recorded footprint: %.1f MB (allocated target: %.0f MB). A crash report was automatically recovered and saved.";
+"dashboard.oom_banner.dismiss" = "Dismiss";
+"dashboard.oom_banner.view_report" = "View Report";
+"dashboard.gauge.footprint" = "App Footprint";
+"dashboard.gauge.headroom" = "Jetsam Headroom";
+"dashboard.gauge.ceiling" = "Est. Ceiling";
+"dashboard.gauge.sim_note" = "Simulator (No Jetsam Cap)";
+"dashboard.quick_actions" = "Quick Presets";
+"dashboard.charts.title" = "Real-Time Curves";
+"dashboard.charts.overlay" = "Memory & System Response Overlay";
+"dashboard.charts.swap_bw" = "Swap, VM Compressor & Bandwidth";
+"dashboard.charts.cpu_fps_thermal" = "CPU, Frame Rate & Thermal";
+"dashboard.charts.series.target" = "Target";
+"dashboard.charts.series.footprint" = "Footprint (PSS eq.)";
+"dashboard.charts.series.sys_avail" = "Sys Available";
+"dashboard.charts.series.rss" = "RSS";
+"dashboard.charts.series.swap_comp" = "Swap / Compressed";
+"dashboard.charts.series.cpu" = "App CPU %";
+"dashboard.charts.series.fps" = "FPS";
+"dashboard.timeline.title" = "Event Timeline";
+"dashboard.timeline.empty" = "No events logged yet. Start a stress test or monitor system warnings.";
+"dashboard.timeline.filter.all" = "All";
+
+/* Metrics */
+"metric.footprint" = "Footprint (iOS PSS)";
+"metric.rss" = "RSS";
+"metric.vsz" = "VSZ";
+"metric.compressed" = "App Compressed";
+"metric.proc_avail" = "Jetsam Headroom";
+"metric.sys_avail" = "Sys Available";
+"metric.swap_used" = "Swap / Pageouts";
+"metric.app_cpu" = "App CPU";
+"metric.sys_cpu" = "System CPU";
+"metric.fps" = "Foreground FPS";
+"metric.janks" = "Janks / Drops";
+"metric.bandwidth" = "Mem Bandwidth";
+"metric.latency" = "Access Latency";
+"metric.thermal" = "Thermal State";
+"metric.battery" = "Battery";
+"metric.oom_count" = "OOM Count";
+"metric.peak_footprint" = "Peak Footprint";
+"metric.avg_footprint" = "Avg Footprint";
+"metric.min_available" = "Min Sys Available";
+"metric.avg_fps" = "Avg FPS";
+"metric.min_fps" = "Min FPS";
+"metric.duration" = "Duration";
+"metric.warnings" = "Mem Warnings";
+
+/* Thermal */
+"thermal.nominal" = "Nominal";
+"thermal.fair" = "Fair";
+"thermal.serious" = "Serious";
+"thermal.critical" = "Critical";
+
+/* Stress Control */
+"stress.title" = "Stress Forge";
+"stress.presets" = "Presets";
+"stress.mode" = "Test Mode";
+"stress.parameters" = "Mode Parameters";
+"stress.memory_strategy" = "Allocation & Touch Strategy";
+"stress.concurrency_rw" = "Concurrency & Read/Write";
+"stress.joint_compute" = "Joint CPU / Metal GPU Load";
+"stress.safety_guards" = "Safety Protections";
+"stress.config_sharing" = "Reproducibility & Config";
+"stress.copy_json" = "Copy Config JSON";
+"stress.copy_deeplink" = "Copy Deep Link";
+"stress.paste_json" = "Paste JSON";
+"stress.edit_script" = "Open Curve Script Editor";
+
+/* Modes */
+"mode.fixed" = "Fixed Memory";
+"mode.stepRamp" = "Step Ramp";
+"mode.pulse" = "Pulse / Spike";
+"mode.endurance" = "Endurance Hold";
+"mode.leakDetection" = "Leak Detection";
+"mode.fragmentation" = "Fragmentation";
+"mode.lowMemoryBehavior" = "Low-Memory Probe";
+"mode.oomBoundary" = "OOM Boundary";
+"mode.customScript" = "Custom Script";
+
+"mode.desc.fixed" = "Allocate a target memory size (256 MB / 1 GB / Custom) and sustain pressure.";
+"mode.desc.stepRamp" = "Increment memory by X MB every N seconds until target or safety guard triggers.";
+"mode.desc.pulse" = "Repeatedly spike and release memory to simulate turbulent allocation bursts.";
+"mode.desc.endurance" = "Maintain target footprint for 10m / 1h+ with periodic page re-touching.";
+"mode.desc.leakDetection" = "Run allocate/free cycles and fit linear regression on post-release RSS/footprint.";
+"mode.desc.fragmentation" = "Allocate mixed chunks, punch checkerboard holes, and measure contiguous failure rate.";
+"mode.desc.lowMemoryBehavior" = "Approach system warnings gently to observe compressor growth, frame drops, and recovery.";
+"mode.desc.oomBoundary" = "Probe toward the OS Jetsam ceiling; Safe Mode stops right before crash.";
+"mode.desc.customScript" = "Execute user-defined DSL or JSON multi-stage pressure curves.";
+
+/* Presets */
+"preset.light" = "Light Warmup";
+"preset.medium" = "Medium Load";
+"preset.heavy" = "Heavy Pressure";
+"preset.endurance1h" = "1h Endurance";
+"preset.leakDetection" = "Leak Probe";
+"preset.fragmentation" = "Frag Stress";
+"preset.lowMemory" = "Low-Mem Lab";
+"preset.oomSafe" = "OOM Safe Probe";
+
+/* Control labels */
+"param.target_mb" = "Target Size";
+"param.duration_sec" = "Duration";
+"param.step_inc_mb" = "Step Increment";
+"param.step_interval_sec" = "Step Interval";
+"param.pulse_base_mb" = "Baseline";
+"param.pulse_peak_mb" = "Peak";
+"param.pulse_high_sec" = "Peak Hold";
+"param.pulse_low_sec" = "Low Hold";
+"param.pulse_cycles" = "Cycles";
+"param.retouch_sec" = "Re-touch Interval";
+"param.leak_cycles" = "Probe Cycles";
+"param.leak_chunk_mb" = "Cycle Chunk";
+"param.leak_settle_sec" = "Settle Wait";
+"param.leak_sim_demo" = "Simulate Intentional Leak (Demo)";
+"param.frag_rounds" = "Frag Rounds";
+"param.frag_probe_mb" = "Contiguous Probe";
+"param.block_size" = "Block Size";
+"param.custom_block_kb" = "Custom Block (KB)";
+"param.allocator" = "Allocator API";
+"param.touch_strategy" = "Touch Pages";
+"param.threads" = "Worker Threads";
+"param.access_pattern" = "R/W Pattern";
+"param.enable_cpu" = "CPU Stress Workers";
+"param.cpu_intensity" = "CPU Duty Cycle";
+"param.enable_gpu" = "Metal GPU Stress";
+"param.gpu_intensity" = "GPU Duty Cycle";
+"param.gpu_buffer_mb" = "GPU Shared Buffer";
+"param.stop_warning" = "Stop on Low-Memory Warning";
+"param.stop_critical" = "Stop on Critical Pressure";
+"param.min_headroom_mb" = "Min Jetsam Headroom";
+"param.stop_thermal" = "Stop on Critical Thermal";
+"param.oom_safe_mode" = "OOM Safe Mode (Stop Before Kill)";
+
+"oom.unsafe_alert.title" = "Disable OOM Safe Mode?";
+"oom.unsafe_alert.body" = "Disabling Safe Mode lets RAMForge allocate past the safety buffer until iOS Jetsam terminates the app process. An OOM checkpoint is saved after each step so the crash point is recovered on next launch.";
+"oom.unsafe_alert.confirm" = "Enable Unsafe OOM Probe";
+
+/* Enum labels */
+"block.small64KB" = "Small (64 KB)";
+"block.medium2MB" = "Medium (2 MB)";
+"block.large32MB" = "Large (32 MB)";
+"block.mixed" = "Mixed (64KB–16MB)";
+"block.custom" = "Custom";
+
+"alloc.malloc" = "malloc";
+"alloc.posixMemalign" = "posix_memalign";
+"alloc.vmAllocate" = "vm_allocate";
+
+"touch.none" = "None (Virtual Only)";
+"touch.writePerPage" = "Write Per Page (16KB)";
+"touch.fullRandom" = "Full Fill (Non-Compressible)";
+"touch.zeroFill" = "Zero Fill (memset 0)";
+
+"rw.idleHold" = "Idle Hold";
+"rw.sequentialWrite" = "Sequential Write";
+"rw.randomRead" = "Random Read (Latency)";
+"rw.memcpyBench" = "memcpy Benchmark";
+"rw.memsetBench" = "memset Benchmark";
+"rw.mixedRW" = "Mixed R/W";
+
+/* Script Editor */
+"script.title" = "Custom Curve Script";
+"script.templates" = "Templates";
+"script.syntax_ok" = "Syntax Valid (%d stages, ~%.0fs total)";
+"script.preview_chart" = "Planned Load Curve Preview";
+"script.help_hint" = "Commands: ALLOC <N>MB [touch=none|page|full|zero] [pattern=idle|seqWrite|randRead|memcpy|memset|mixed], HOLD <N>s, RAMP +<N>MB every <N>s to <N>MB, PULSE <N>MB high <N>s low <N>s cycles <N>, CPU <N>% GPU <N>%, FREE <N>MB | FREE ALL";
+
+/* Reports */
+"reports.title" = "Test Reports";
+"reports.empty.title" = "No Reports Yet";
+"reports.empty.body" = "Run any memory stress test to generate detailed PDF, CSV, and JSON reports, or import a report from another iPhone/iPad to compare.";
+"reports.compare" = "Compare";
+"reports.compare_pick" = "Select 2 reports to compare (%d/2)";
+"reports.compare_action" = "Compare Selected";
+"reports.import_json" = "Import JSON";
+"reports.detail.title" = "Report Detail";
+"reports.detail.device" = "Device & Environment";
+"reports.detail.summary" = "Executive Summary";
+"reports.detail.config" = "Test Parameters";
+"reports.detail.leak_analysis" = "Leak Regression Analysis";
+"reports.detail.frag_analysis" = "Fragmentation Analysis";
+"reports.detail.oom_analysis" = "OOM Boundary Analysis";
+"reports.detail.export_share" = "Export & Share";
+"reports.export.pdf" = "Export PDF";
+"reports.export.csv" = "Export CSV";
+"reports.export.json" = "Export JSON";
+"reports.comparison.title" = "Report Comparison";
+"reports.comparison.baseline" = "Baseline (A)";
+"reports.comparison.candidate" = "Candidate (B)";
+"reports.comparison.delta" = "Delta";
+"reports.comparison.overlay" = "Footprint Curve Comparison";
+
+"leak.verdict.noLeak" = "No Leak Detected";
+"leak.verdict.minorDrift" = "Minor Baseline Drift";
+"leak.verdict.suspectedLeak" = "Suspected Memory Leak";
+
+/* Guide */
+"guide.title" = "Knowledge & Limits";
+"guide.section.glossary" = "Metrics & Concepts";
+"guide.section.compatibility" = "iOS Platform Compatibility";
+"guide.section.roadmap" = "Recommended MVP Roadmap";
+
+/* Settings */
+"settings.title" = "Settings";
+"settings.appearance" = "Appearance";
+"settings.appearance.system" = "System";
+"settings.appearance.light" = "Light";
+"settings.appearance.dark" = "Dark";
+"settings.language" = "Language";
+"settings.dashboard_density" = "Default Dashboard View";
+"settings.sampling" = "Telemetry Sampling Interval";
+"settings.keep_awake" = "Keep Screen Awake During Stress";
+"settings.oom_stats" = "OOM Telemetry";
+"settings.reset_oom" = "Reset Cumulative OOM Counter";
+"settings.automation" = "CLI / CI & Deep Link API";
+"settings.about" = "About RAMForge";

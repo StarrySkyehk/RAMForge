@@ -1,0 +1,225 @@
+name: Build iOS 27 IPA
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    name: Build, Test & Package iOS 27 IPA
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 27 and inspect environment
+        run: |
+          if [ -d "/Applications/Xcode_27.2.app" ]; then
+            sudo xcode-select -s "/Applications/Xcode_27.2.app/Contents/Developer"
+          elif [ -d "/Applications/Xcode_27.1.app" ]; then
+            sudo xcode-select -s "/Applications/Xcode_27.1.app/Contents/Developer"
+          fi
+          xcode-select -p
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Install XcodeGen and generate RAMForge.xcodeproj
+        run: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+          ls -la RAMForge.xcodeproj
+
+      - name: Run RAMForgeTests on iOS 27 Simulator
+        run: |
+          SIM_UDID=$(python3 - <<'PY'
+          import json, subprocess, sys
+
+          raw = subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"])
+          data = json.loads(raw)
+          devices = data.get("devices", {})
+
+          # Sort runtimes newest first (prefer iOS 27.x)
+          ios_runtimes = sorted(
+              [k for k in devices.keys() if "iOS-27" in k or "iOS-" in k],
+              key=lambda r: ("iOS-27" in r, r),
+              reverse=True,
+          )
+
+          chosen = None
+          for rt in ios_runtimes:
+              avail = [d for d in devices[rt] if d.get("isAvailable", False) and "iPhone" in d.get("name", "")]
+              for preferred in ("iPhone 18 Pro", "iPhone 17 Pro", "iPhone 17", "iPhone"):
+                  match = next((d for d in avail if preferred in d.get("name", "")), None)
+                  if match:
+                      chosen = match
+                      break
+              if chosen:
+                  break
+
+          if not chosen:
+              print("No available iPhone simulator found!", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Selected simulator: {chosen['name']} ({chosen['udid']})", file=sys.stderr)
+          print(chosen["udid"])
+          PY
+          )
+          echo "Testing on Simulator UDID: $SIM_UDID"
+          xcodebuild test \
+            -project RAMForge.xcodeproj \
+            -scheme RAMForge \
+            -destination "platform=iOS Simulator,id=${SIM_UDID}" \
+            -resultBundlePath build/TestResults.xcresult
+
+      - name: Build & Package Signed or Unsigned arm64 IPA
+        env:
+          BUILD_CERTIFICATE_BASE64: ${{ secrets.BUILD_CERTIFICATE_BASE64 }}
+          P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
+          BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.BUILD_PROVISION_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          mkdir -p build/ipa
+
+          if [ -n "$BUILD_CERTIFICATE_BASE64" ] && [ -n "$BUILD_PROVISION_PROFILE_BASE64" ]; then
+            echo "Signing secrets detected — building signed Release IPA..."
+            KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+            CERT_PATH="$RUNNER_TEMP/cert.p12"
+            PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+
+            echo -n "$BUILD_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+            echo -n "$BUILD_PROVISION_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+
+            security create-keychain -p "${KEYCHAIN_PASSWORD:-ramforge_ci}" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "${KEYCHAIN_PASSWORD:-ramforge_ci}" "$KEYCHAIN_PATH"
+            security import "$CERT_PATH" -P "$P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security list-keychain -d user -s "$KEYCHAIN_PATH"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "${KEYCHAIN_PASSWORD:-ramforge_ci}" "$KEYCHAIN_PATH"
+
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
+            cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${UUID}.mobileprovision"
+
+            TEAM_ID=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
+            PROFILE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
+
+            cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>development</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>com.starryskyehk.ramforge</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+            xcodebuild archive \
+              -project RAMForge.xcodeproj \
+              -scheme RAMForge \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination "generic/platform=iOS" \
+              -archivePath build/RAMForge.xcarchive \
+              CODE_SIGN_STYLE=Manual \
+              DEVELOPMENT_TEAM="$TEAM_ID" \
+              PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME"
+
+            xcodebuild -exportArchive \
+              -archivePath build/RAMForge.xcarchive \
+              -exportPath build/ipa \
+              -exportOptionsPlist build/ExportOptions.plist
+          else
+            echo "No signing secrets configured — building unsigned arm64 IPA (ready for AltStore / SideStore / Sideloadly / TrollStore)..."
+            xcodebuild build \
+              -project RAMForge.xcodeproj \
+              -scheme RAMForge \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination "generic/platform=iOS" \
+              -derivedDataPath build/DerivedData \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY=""
+
+            APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/RAMForge.app"
+            test -d "$APP_PATH"
+            rm -rf build/Payload
+            mkdir -p build/Payload
+            cp -R "$APP_PATH" build/Payload/RAMForge.app
+            (cd build && zip -qry ipa/RAMForge-iOS27-unsigned.ipa Payload)
+          fi
+
+      - name: Verify IPA integrity and generate SHA256SUMS
+        run: |
+          IPA_FILE=$(ls build/ipa/*.ipa | head -n 1)
+          echo "Verifying $IPA_FILE..."
+          test -f "$IPA_FILE"
+
+          rm -rf build/verify
+          mkdir -p build/verify
+          unzip -q "$IPA_FILE" -d build/verify
+
+          BIN_PATH="build/verify/Payload/RAMForge.app/RAMForge"
+          PLIST_PATH="build/verify/Payload/RAMForge.app/Info.plist"
+          test -f "$BIN_PATH"
+          test -f "$PLIST_PATH"
+
+          echo "Binary architecture:"
+          file "$BIN_PATH"
+          file "$BIN_PATH" | grep -q "arm64"
+
+          echo "Validating Info.plist:"
+          plutil -lint "$PLIST_PATH"
+          /usr/libexec/PlistBuddy -c "Print :UILaunchScreen" "$PLIST_PATH"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$PLIST_PATH" | grep -q "ramforge"
+
+          (cd build/ipa && shasum -a 256 *.ipa > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAMForge-iOS27-IPA
+          path: |
+            build/ipa/*.ipa
+            build/ipa/SHA256SUMS.txt
+          retention-days: 90
+
+      - name: Upload Test Results (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAMForge-TestResults
+          path: build/TestResults.xcresult
+          retention-days: 14
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/ipa/*.ipa
+            build/ipa/SHA256SUMS.txt
+          generate_release_notes: true
