@@ -1,0 +1,34 @@
+name: Bug Report / 问题反馈
+description: Report a bug, crash, or telemetry discrepancy on iOS / iPadOS
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for helping improve RAMForge! Please include your device and iOS version below.
+  - type: input
+    id: device
+    attributes:
+      label: Device Model / 设备型号
+      placeholder: e.g., iPhone 17 Pro, iPad Pro M4
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: iOS / iPadOS Version
+      placeholder: e.g., iOS 27.2
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened? / 问题描述
+      placeholder: Describe what happened and which stress mode/preset you used.
+    validations:
+      required: true
+  - type: textarea
+    id: repro_config
+    attributes:
+      label: Repro Config JSON or ramforge:// Deep Link (Optional)
+      render: json

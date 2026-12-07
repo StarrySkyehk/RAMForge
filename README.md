@@ -1,8 +1,48 @@
+<div align="center">
+
+<img src="docs/assets/icon.png" alt="RAMForge App Icon" width="96" height="96" />
+
 # RAMForge for iOS 27
+
+**开源原生 iOS 27 / iPadOS 内存压力测试软件与 Mach 内核遥测实验室**  
+*Open-source Native iOS Memory Stress Test, Jetsam OOM Probe & Mach Telemetry Lab (Free IPA)*
+
+<p>
+  <a href="https://github.com/StarrySkyehk/RAMForge_Ios/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/StarrySkyehk/RAMForge_Ios?color=22d3ee&label=Release&style=for-the-badge" alt="Release v1.0.0" /></a>
+  <a href="https://github.com/StarrySkyehk/RAMForge_Ios/releases"><img src="https://img.shields.io/github/downloads/StarrySkyehk/RAMForge_Ios/total?color=34d399&label=IPA%20Downloads&style=for-the-badge" alt="Downloads" /></a>
+  <a href="https://github.com/StarrySkyehk/RAMForge_Ios/actions/workflows/build-ipa.yml"><img src="https://img.shields.io/github/actions/workflow/status/StarrySkyehk/RAMForge_Ios/build-ipa.yml?branch=main&label=Xcode%2027%20CI&style=for-the-badge" alt="Xcode 27 CI" /></a>
+  <img src="https://img.shields.io/badge/iOS-17%20--%2027%2B%20%7C%20iPadOS-0a84ff?style=for-the-badge" alt="iOS 17-27+" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=for-the-badge" alt="MIT License" /></a>
+</p>
+
+**[⬇ Download IPA (`v1.0.0`)](https://github.com/StarrySkyehk/RAMForge_Ios/releases/download/v1.0.0/RAMForge-iOS27-unsigned.ipa)** ·
+**[🌐 Official Website](https://starryskyehk.github.io/RAMForge_Ios/)** ·
+**[📦 AltStore / SideStore Source](https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json)** ·
+**[📊 Submit Device Benchmark](https://github.com/StarrySkyehk/RAMForge_Ios/issues/new?template=device_benchmark.yml)**
+
+</div>
+
+---
+
+<p align="center">
+  <img src="docs/assets/preview-showcase.png" alt="RAMForge iOS 27 Live Telemetry, Stress Forge, and Report Comparison Preview" width="100%" />
+</p>
 
 **RAMForge** 是一款专为 **iOS 27（兼容 iOS 17–27+ / iPadOS）** 打造的原生内存与系统综合压力实验室（SwiftUI + C/Mach 内核遥测 + Metal Compute + GitHub Actions macOS 云端构建 `.ipa`）。
 
 A native **iOS 27** memory stress & system telemetry laboratory built with SwiftUI, C/Mach kernel instrumentation, Metal GPU compute kernels, and automated GitHub Actions macOS `.ipa` CI packaging.
+
+---
+
+## 适用场景 / Who Is RAMForge For?
+
+| 检索需求 / Search Intent | RAMForge 解决的问题 / How RAMForge Helps |
+| --- | --- |
+| **iOS 内存压力测试软件 / iOS memory stress test IPA** | 无需越狱、无需 Mac 编译，下载 Release `.ipa` 即可在真机进行 256MB / 1GB / 自定义精准加压。 |
+| **iPhone 杀后台 / Jetsam OOM 边界实测** | 实时读取 `os_proc_available_memory()` 与 `phys_footprint`，安全模式防崩推算上限，或关闭安全模式实测真机强杀点并重启自动恢复报告。 |
+| **iOS 内存泄漏线性回归检测 / iOS leak detection** | 循环分配释放并静置基线采样，通过 OLS 线性回归计算斜率（MB/cycle）与 $R^2$ 自动判定泄漏。 |
+| **iPadOS M 系列 Swap & 压缩压测** | 利用 `xorshift64*` 不可压缩写页穿透 Apple VM Compressor，实时观测 `vm.swapusage`、`pageouts` 与 120Hz 掉帧影响。 |
+| **iOS 开发者 CI 自动化内存回归** | 通过 `ramforge://` 深链接、`--ramforge-auto-run` 与配套 `cli/ramforge-cli` 进行自动化压测并执行 FPS/Jank/OOM 门禁校验。 |
 
 ---
 
@@ -47,19 +87,35 @@ A native **iOS 27** memory stress & system telemetry laboratory built with Swift
 
 ---
 
-## GitHub Actions 云端编译 IPA / CI Build & Download
+## 下载与安装 / Download & Install IPA
 
+### 方式 1：直接下载 Release IPA（推荐）
+从 [GitHub Releases](https://github.com/StarrySkyehk/RAMForge_Ios/releases/tag/v1.0.0) 下载 **`RAMForge-iOS27-unsigned.ipa`**（SHA-256 见 `SHA256SUMS.txt`）：
+- **免费个人 Apple ID**：通过 **AltStore**、**SideStore** 或 **Sideloadly** 重签名安装至 iPhone / iPad（iOS 17–27+）。
+- **AltStore / SideStore 订阅源**：添加源地址自动获取更新：
+  ```text
+  https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json
+  ```
+- **巨魔 / 企业 / 开发者证书**：支持 TrollStore 直接安装；或在 GitHub Secrets 配置 `BUILD_CERTIFICATE_BASE64`、`P12_PASSWORD`、`BUILD_PROVISION_PROFILE_BASE64`、`KEYCHAIN_PASSWORD` 自动输出已签名 `.ipa`。
+- **高内存上限 Entitlements（可选）**：默认构建不包含受限权限以保证个人免费证书可侧载；付费开发者账号可参考 `RAMForge.entitlements.example` 启用 `com.apple.developer.kernel.increased-memory-limit`。
+
+### 方式 2：GitHub Actions 云端自编译
 本项目已配置 [.github/workflows/build-ipa.yml](.github/workflows/build-ipa.yml)，使用 GitHub 官方 **`xcode-27` (macOS 27 arm64 + Xcode 27.2 + iOS 27.2 SDK)** runner 自动完成：
-
 1. 安装 `xcodegen` 并由 `project.yml` 生成 `RAMForge.xcodeproj`
 2. 动态查找最新的 iOS 27.x Simulator 并运行全部 `RAMForgeTests` 单元测试
 3. 编译 arm64 Release 产物并打包验证 `.ipa`（包含 `SHA256SUMS.txt`）
-4. 上传构建产物 **`RAMForge-iOS27-unsigned-ipa`**（可在 GitHub Repository → **Actions** → 对应运行记录 → **Artifacts** 下载）
+4. 上传构建产物 **`RAMForge-iOS27-IPA`**（可在 GitHub Repository → **Actions** → 对应运行记录 → **Artifacts** 下载）
 
-### 安装到 iOS 27 设备 (Sideloading)
-- **免费个人 Apple ID（推荐测试方案）**：下载 CI 生成的 `RAMForge-iOS27-unsigned.ipa`，使用 **AltStore**、**SideStore** 或 **Sideloadly** 重签名安装至 iPhone/iPad。
-- **巨魔 / 企业 / 开发者证书**：支持 TrollStore 直接安装，或在 GitHub Secrets 配置 `BUILD_CERTIFICATE_BASE64`、`P12_PASSWORD`、`BUILD_PROVISION_PROFILE_BASE64`、`KEYCHAIN_PASSWORD` 自动输出已签名 `.ipa`。
-- **高内存上限 Entitlements（可选）**：默认构建不包含受限权限以保证个人免费证书可侧载；付费开发者账号可参考 `RAMForge.entitlements.example` 启用 `com.apple.developer.kernel.increased-memory-limit`。
+---
+
+## 常见问题 / FAQ
+
+- **为什么普通分配内存测试不到 iOS 真机上限？**  
+  iOS 采用 WKdm/LZ4 内存压缩器，全零或重复字节会被内核高度压缩。RAMForge 默认在每 16 KB 物理页写入不可压缩的 `xorshift64*` 数据，确保 `task_vm_info.phys_footprint` 真实增长。
+- **在 iOS 模拟器上为什么显示没有 Jetsam 上限？**  
+  Apple 在模拟器上让 `os_proc_available_memory()` 返回 `0`，代表受 macOS 宿主机内存约束；建议在真机进行 OOM 边界与温控测试。
+- **如果想要对比不同机型或不同 iOS 版本的表现怎么办？**  
+  在「报告」页导出 JSON 分享到另一台设备并点击「导入 JSON」，即可开启「对比」模式查看叠加曲线和各项 Delta 差异；也欢迎通过 [Device Benchmark Issue](https://github.com/StarrySkyehk/RAMForge_Ios/issues/new?template=device_benchmark.yml) 分享实测数据。
 
 ---
 
@@ -95,3 +151,9 @@ ramforge://run?mode=stepRamp&targetMB=512&stepMB=64&duration=30&touch=page&patte
 | **Phase 2: 监控与报告** | Mach `phys_footprint`/RSS/VSZ/Swap/CPU/FPS/温控曲线、时间线、PDF/CSV/JSON 导出与对比 | ✅ 已内置 |
 | **Phase 3: 差异化进阶** | 泄漏线性回归、碎片化探针、OOM 边界安全模式与崩溃恢复、Metal GPU 联合负载、自定义 DSL/JSON 脚本 | ✅ 已内置 |
 | **Phase 4: CI 与高配额拓展** | GitHub Actions `xcode-27` `.ipa` 流水线、`ramforge-cli`、可选付费 Entitlements 与 MetricKit | ✅ 已就绪 |
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).

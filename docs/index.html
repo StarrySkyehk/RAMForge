@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAMForge for iOS 27 — iOS 内存压力测试软件 &amp; Jetsam OOM 边界实验室 (IPA)</title>
+  <meta name="description" content="RAMForge 是一款开源原生 iOS 27 / iPadOS 内存压力测试软件与系统遥测工具（免费 IPA 下载）。支持固定/阶梯/脉冲/1小时长稳加压、xorshift64* Touch Pages 防压缩、Mach phys_footprint/RSS/VSZ/Swap/120Hz FPS 监控、内存泄漏回归、碎片化与 OOM 边界探测、Metal GPU 联合压测及 PDF/CSV/JSON 报告对比。" />
+  <meta name="keywords" content="RAMForge, iOS 内存压力测试, iOS 27 内存测试软件, iPhone 杀后台测试, Jetsam OOM 测试, iOS memory stress test IPA, phys_footprint benchmark, AltStore IPA, SideStore, TrollStore, iPadOS swap test, iOS leak detection" />
+  <link rel="canonical" href="https://starryskyehk.github.io/RAMForge_Ios/" />
+  <link rel="icon" type="image/png" href="https://starryskyehk.github.io/RAMForge_Ios/assets/icon.png" />
+
+  <!-- OpenGraph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RAMForge for iOS 27 — Native iOS Memory Stress &amp; Jetsam OOM Laboratory" />
+  <meta property="og:description" content="开源免费 iOS 27 内存压力测试 IPA：Mach phys_footprint 遥测、xorshift64* 防压缩写入、OOM 边界安全探针、Metal GPU 联合压力、PDF/CSV/JSON 报告导出。" />
+  <meta property="og:url" content="https://starryskyehk.github.io/RAMForge_Ios/" />
+  <meta property="og:image" content="https://starryskyehk.github.io/RAMForge_Ios/og-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RAMForge for iOS 27 — Native iOS Memory Stress Test IPA" />
+  <meta name="twitter:description" content="Open-source iOS 17–27+ memory stress, Jetsam OOM ceiling probe, leak linear regression &amp; Metal GPU benchmark app." />
+  <meta name="twitter:image" content="https://starryskyehk.github.io/RAMForge_Ios/og-preview.png" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "RAMForge",
+    "operatingSystem": "iOS 17–27+, iPadOS",
+    "applicationCategory": "DeveloperApplication",
+    "softwareVersion": "1.0.0",
+    "datePublished": "2026-12-07",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://starryskyehk.github.io/RAMForge_Ios/",
+    "downloadUrl": "https://github.com/StarrySkyehk/RAMForge_Ios/releases/download/v1.0.0/RAMForge-iOS27-unsigned.ipa",
+    "screenshot": "https://starryskyehk.github.io/RAMForge_Ios/assets/preview-showcase.png",
+    "author": {
+      "@type": "Person",
+      "name": "StarrySkyehk",
+      "url": "https://github.com/StarrySkyehk"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Native iOS 27 / iPadOS memory pressure testing and Mach telemetry app with fixed/step/pulse/endurance stress modes, xorshift64* page touching, Jetsam OOM boundary probe, leak linear regression, Metal GPU load, and PDF/CSV/JSON report export."
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #050a14;
+      --bg-card: #0d1627;
+      --bg-soft: #132038;
+      --border: rgba(56, 189, 248, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --green: #34d399;
+      --orange: #fb923c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+      background: radial-gradient(circle at 80% 0%, #0d233f 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Nav */
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(5, 10, 20, 0.82); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.1rem; color: var(--text); }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .lang-btn {
+      background: var(--bg-soft); color: var(--text); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+    }
+
+    /* Hero */
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .hero-icon {
+      width: 96px; height: 96px; border-radius: 24px;
+      box-shadow: 0 18px 46px rgba(34, 211, 238, 0.28);
+      margin-bottom: 18px;
+    }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      background: rgba(34, 211, 238, 0.12); border: 1px solid rgba(34, 211, 238, 0.35); color: var(--cyan);
+      margin-bottom: 14px;
+    }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.3rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    .hero-sub {
+      max-width: 780px; margin: 16px auto 28px; color: var(--muted); font-size: 1.08rem;
+    }
+    .cta-row {
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+      border-radius: 12px; font-weight: 700; font-size: 0.96rem; transition: transform .15s;
+      text-decoration: none !important;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(135deg, #06b6d4, #2563eb); color: #fff; box-shadow: 0 10px 28px rgba(6, 182, 212, 0.28); }
+    .btn-secondary { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .meta-line { font-size: 0.84rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Showcase */
+    .showcase { margin: 28px auto 54px; }
+    .showcase img {
+      width: 100%; border-radius: 22px; border: 1px solid var(--border);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65); display: block;
+    }
+
+    /* Sections */
+    section { padding: 38px 0; }
+    h2 { font-size: 1.75rem; font-weight: 800; margin-bottom: 10px; }
+    .sec-lead { color: var(--muted); margin-bottom: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px; padding: 22px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; color: var(--cyan); }
+    .card ul { padding-left: 18px; color: var(--muted); font-size: 0.94rem; }
+    .card li { margin-bottom: 5px; }
+
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+    .step-num {
+      display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center;
+      border-radius: 50%; background: rgba(34, 211, 238, 0.18); color: var(--cyan);
+      font-weight: 800; font-size: 0.85rem; margin-bottom: 10px;
+    }
+    code.inline {
+      background: var(--bg-soft); padding: 2px 7px; border-radius: 6px; font-size: 0.86em;
+      border: 1px solid rgba(148,163,184,0.2); color: #e2e8f0; word-break: break-all;
+    }
+
+    /* FAQ */
+    details {
+      background: var(--bg-card); border: 1px solid rgba(148,163,184,0.16);
+      border-radius: 14px; padding: 16px 20px; margin-bottom: 12px;
+    }
+    summary { font-weight: 700; cursor: pointer; font-size: 1rem; }
+    details p { margin-top: 10px; color: var(--muted); font-size: 0.94rem; }
+
+    footer {
+      border-top: 1px solid rgba(148,163,184,0.14); padding: 34px 0 46px;
+      text-align: center; color: var(--muted); font-size: 0.88rem; margin-top: 28px;
+    }
+
+    /* Bilingual toggle visibility */
+    body.lang-zh .en { display: none; }
+    body.lang-en .zh { display: none; }
+  </style>
+</head>
+<body class="lang-zh">
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="https://starryskyehk.github.io/RAMForge_Ios/assets/icon.png" alt="RAMForge Icon" />
+        <span>RAMForge</span>
+      </a>
+      <div class="nav-actions">
+        <a href="https://github.com/StarrySkyehk/RAMForge_Ios" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/StarrySkyehk/RAMForge_Ios/releases/tag/v1.0.0" target="_blank" rel="noopener">Releases</a>
+        <button class="lang-btn" id="langToggle" type="button">EN / 中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <img class="hero-icon" src="https://starryskyehk.github.io/RAMForge_Ios/assets/icon.png" alt="RAMForge App Icon" />
+      <div class="pill">iOS 17–27+ &amp; iPadOS · Xcode 27.2 Build · MIT Open Source</div>
+      <h1>
+        <span class="zh">iOS 27 原生内存压力测试与系统遥测实验室</span>
+        <span class="en">Native iOS 27 Memory Stress &amp; Jetsam OOM Laboratory</span>
+      </h1>
+      <p class="hero-sub">
+        <span class="zh">基于 SwiftUI + C/Mach 内核遥测 + Metal Compute 构建的开源 iOS 压测软件。支持固定/阶梯/脉冲/1小时长稳加压、xorshift64* 真实页写入、Jetsam OOM 边界安全探测、泄漏线性回归与 PDF/CSV/JSON 报告导出对比。</span>
+        <span class="en">Open-source native iOS 27 &amp; iPadOS memory pressure laboratory built with SwiftUI, C/Mach kernel instrumentation, and Metal GPU compute. Features 9 stress modes, xorshift64* anti-compressor page touching, Jetsam OOM probing, leak regression, and PDF/CSV/JSON report comparison.</span>
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/StarrySkyehk/RAMForge_Ios/releases/download/v1.0.0/RAMForge-iOS27-unsigned.ipa">
+          <span class="zh">⬇ 下载 IPA (v1.0.0 · 1.5 MB)</span>
+          <span class="en">⬇ Download IPA (v1.0.0 · 1.5 MB)</span>
+        </a>
+        <a class="btn btn-green" href="altstore://source?url=https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json">
+          <span class="zh">+ 一键添加到 AltStore</span>
+          <span class="en">+ Add to AltStore</span>
+        </a>
+        <a class="btn btn-green" href="sidestore://source?url=https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json">
+          <span class="zh">+ 一键添加到 SideStore</span>
+          <span class="en">+ Add to SideStore</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/StarrySkyehk/RAMForge_Ios" target="_blank" rel="noopener">
+          <span class="zh">★ GitHub 源码仓库</span>
+          <span class="en">★ View Source on GitHub</span>
+        </a>
+      </div>
+      <div class="meta-line">SHA-256: 5839690f7a5d376be843c0b9437e18188b3f002332148c4296d099c916861b7a</div>
+    </section>
+
+    <div class="showcase">
+      <img src="https://starryskyehk.github.io/RAMForge_Ios/assets/preview-showcase.png" alt="RAMForge iOS 27 Telemetry, Stress Forge, and Report Comparison Screenshots" />
+    </div>
+
+    <section id="features">
+      <h2>
+        <span class="zh">核心功能矩阵</span>
+        <span class="en">Core Capabilities</span>
+      </h2>
+      <p class="sec-lead">
+        <span class="zh">覆盖从日常 iPhone 杀后台验证到专业级 CI 内存基准测试的全链路需求。</span>
+        <span class="en">Engineered for developers, QA engineers, and Apple Silicon power users.</span>
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3><span class="zh">1. 9 大压测模式与页写入策略</span><span class="en">1. 9 Stress Modes &amp; Touch Pages</span></h3>
+          <ul>
+            <li><span class="zh">固定占用（256MB/1GB/自定义）、阶梯加压、脉冲峰值、1 小时长稳保持</span><span class="en">Fixed (256MB/1GB/Custom), Step Ramp, Pulse/Spike &amp; 1h Endurance</span></li>
+            <li><span class="zh">可调分配块（64KB / 2MB / 32MB / 混合）与 malloc / posix_memalign / vm_allocate</span><span class="en">Configurable chunk sizes &amp; malloc / posix_memalign / vm_allocate</span></li>
+            <li><span class="zh">xorshift64* 不可压缩写页，绕过 Apple VM 压缩器真实占住物理内存</span><span class="en">xorshift64* non-compressible page touching defeats VM Compressor</span></li>
+            <li><span class="zh">1–16 线程顺序写、LCG 随机读延迟、memcpy/memset 带宽测试</span><span class="en">Multi-threaded Sequential Write, Random Read latency, memcpy &amp; memset</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="zh">2. Mach 内核遥测与 120Hz 帧率监控</span><span class="en">2. Mach Telemetry &amp; 120Hz FPS</span></h3>
+          <ul>
+            <li><span class="zh">实时采集 phys_footprint (iOS 等效 PSS)、RSS、VSZ 与应用压缩页</span><span class="en">Live phys_footprint (iOS PSS), RSS, VSZ &amp; compressed task memory</span></li>
+            <li><span class="zh">os_proc_available_memory() 估算单进程 Jetsam 剩余余量</span><span class="en">Real-time Jetsam headroom via os_proc_available_memory()</span></li>
+            <li><span class="zh">host_statistics64 监控系统可用内存、pageouts 与 iPadOS Swap</span><span class="en">System free memory, compressor, pageouts &amp; vm.swapusage</span></li>
+            <li><span class="zh">CADisplayLink 120Hz ProMotion 掉帧/卡顿检测 + 温控与电量曲线</span><span class="en">CADisplayLink 120Hz FPS/Janks + Thermal &amp; Battery overlay charts</span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3><span class="zh">3. 进阶分析、报告导出与自动化</span><span class="en">3. Diagnostics, Reports &amp; CI CLI</span></h3>
+          <ul>
+            <li><span class="zh">内存泄漏 OLS 线性回归检测、棋盘式碎片化探针、OOM 崩前保护与恢复</span><span class="en">OLS leak regression, checkerboard fragmentation &amp; crash-safe OOM recovery</span></li>
+            <li><span class="zh">多核 CPU + Metal GPU 计算内核联合压测与自定义 DSL/JSON 脚本</span><span class="en">Joint CPU + Metal GPU compute stress &amp; live DSL/JSON curve editor</span></li>
+            <li><span class="zh">导出 PDF（含矢量图表）/ CSV / JSON，支持多设备/跨版本对比</span><span class="en">Export PDF/CSV/JSON &amp; compare reports across devices/iOS versions</span></li>
+            <li><span class="zh">支持 ramforge:// 深链接、AppIntents 快捷指令与 ramforge-cli</span><span class="en">ramforge:// deep links, Siri AppIntents &amp; ramforge-cli CI gates</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>
+        <span class="zh">如何安装到 iPhone / iPad（无需越狱）</span>
+        <span class="en">How to Install IPA on iPhone / iPad</span>
+      </h2>
+      <div class="steps">
+        <div class="card">
+          <div class="step-num">1</div>
+          <h3>AltStore / SideStore</h3>
+          <p class="sec-lead" style="margin-bottom:0;">
+            <span class="zh">点击上方「一键添加到 AltStore / SideStore」按钮，或手动添加源地址：<br/><code class="inline">https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json</code></span>
+            <span class="en">Tap "Add to AltStore / SideStore" above, or paste our source URL:<br/><code class="inline">https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json</code></span>
+          </p>
+        </div>
+        <div class="card">
+          <div class="step-num">2</div>
+          <h3>Sideloadly / 爱思助手</h3>
+          <p class="sec-lead" style="margin-bottom:0;">
+            <span class="zh">下载 <a href="https://github.com/StarrySkyehk/RAMForge_Ios/releases/download/v1.0.0/RAMForge-iOS27-unsigned.ipa">RAMForge-iOS27-unsigned.ipa</a>，使用免费个人 Apple ID 重签名安装。</span>
+            <span class="en">Download <a href="https://github.com/StarrySkyehk/RAMForge_Ios/releases/download/v1.0.0/RAMForge-iOS27-unsigned.ipa">RAMForge-iOS27-unsigned.ipa</a> and sideload using a free Apple ID via Sideloadly.</span>
+          </p>
+        </div>
+        <div class="card">
+          <div class="step-num">3</div>
+          <h3>TrollStore / Xcode</h3>
+          <p class="sec-lead" style="margin-bottom:0;">
+            <span class="zh">TrollStore 支持直接安装；付费开发者可克隆仓库配合 <code class="inline">RAMForge.entitlements.example</code> 解锁更高内存上限。</span>
+            <span class="en">Install directly via TrollStore, or build from source with paid developer entitlements in <code class="inline">RAMForge.entitlements.example</code>.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2><span class="zh">常见问题 (FAQ)</span><span class="en">Frequently Asked Questions</span></h2>
+      <details>
+        <summary><span class="zh">为什么普通内存分配容易被 iOS 压缩优化，RAMForge 有何不同？</span><span class="en">Why does RAMForge use xorshift64* Touch Pages instead of memset(0)?</span></summary>
+        <p><span class="zh">iOS 内核采用极激进的 LZ4/WKdm 内存压缩器，分配全零或重复数据会被压缩至极小甚至映射到零页，无法反映真实的物理内存压力。RAMForge 在每个 16KB OS 物理页写入不可压缩的 xorshift64* 伪随机数据，确保 task_vm_info.phys_footprint 真实增长。</span><span class="en">Apple's VM Compressor aggressively compresses zero-filled or repetitive buffers. RAMForge writes non-compressible xorshift64* entropy across every 16 KB page so phys_footprint reflects true dirty physical RAM.</span></p>
+      </details>
+      <details>
+        <summary><span class="zh">OOM 边界测试会导致闪退吗？安全模式如何工作？</span><span class="en">Does OOM Boundary testing crash the app? How does Safe Mode work?</span></summary>
+        <p><span class="zh">默认开启「OOM 安全模式」：实时轮询 os_proc_available_memory()，当剩余 Jetsam 余量低于安全阈值或收到 Critical 压力时自动停机并推算理论上限。若手动关闭安全模式进行真机极限实测，每步加压都会持久化原子检查点，下次打开 App 会自动恢复崩前崩溃点报告。</span><span class="en">Safe Mode is enabled by default: RAMForge monitors os_proc_available_memory() and stops cleanly right before the safety floor while estimating your device ceiling. If you disable Safe Mode for an exact crash probe, atomic checkpoints automatically recover the OOM report on next launch.</span></p>
+      </details>
+      <details>
+        <summary><span class="zh">支持哪些 iPhone / iPad 和系统版本？</span><span class="en">Which devices and iOS versions are supported?</span></summary>
+        <p><span class="zh">使用 Xcode 27.2 与 iOS 27.2 SDK 编译，针对 iOS 27 全面优化（支持 UIScene 生命周期、120Hz ProMotion、AppIntents），最低兼容至 iOS / iPadOS 17.0。</span><span class="en">Compiled with Xcode 27.2 / iOS 27.2 SDK, fully compliant with iOS 27 requirements while backward-compatible down to iOS / iPadOS 17.0.</span></p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      RAMForge is open-source under the <a href="https://github.com/StarrySkyehk/RAMForge_Ios/blob/main/LICENSE">MIT License</a> ·
+      <a href="https://github.com/StarrySkyehk/RAMForge_Ios">GitHub</a> ·
+      <a href="https://github.com/StarrySkyehk/RAMForge_Ios/releases">Releases</a> ·
+      <a href="https://github.com/StarrySkyehk/RAMForge_Ios/issues/new/choose">Submit Benchmark</a> ·
+      <a href="https://starryskyehk.github.io/RAMForge_Ios/altstore-source.json">AltStore JSON</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var body = document.body;
+      var btn = document.getElementById("langToggle");
+      var pref = (navigator.language || "").toLowerCase();
+      if (pref && !pref.startsWith("zh")) {
+        body.className = "lang-en";
+        document.documentElement.lang = "en";
+      }
+      btn.addEventListener("click", function () {
+        var isZh = body.classList.contains("lang-zh");
+        body.className = isZh ? "lang-en" : "lang-zh";
+        document.documentElement.lang = isZh ? "en" : "zh-CN";
+      });
+    })();
+  </script>
+</body>
+</html>
