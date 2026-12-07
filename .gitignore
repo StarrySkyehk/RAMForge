@@ -21,3 +21,13 @@ RAMForge/RAMForge.entitlements
 # Python cache
 __pycache__/
 *.pyc
+
+# Android Gradle & NDK build outputs
+android/.gradle/
+android/local.properties
+android/**/.cxx/
+android/**/build/
+*.apk
+*.aab
+*.jks
+*.keystore

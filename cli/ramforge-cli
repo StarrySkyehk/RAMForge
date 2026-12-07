@@ -4,12 +4,14 @@ RAMForge Companion CLI for CI & Developer Automation.
 Stdlib-only Python 3 script supporting:
   - run-sim       Launch RAMForge on an iOS Simulator via xcrun simctl
   - run-device    Launch RAMForge on a connected iOS 27 device via xcrun devicectl
+  - run-android   Launch RAMForge on an Android device/emulator via adb deep link
   - deep-link     Generate a reproducible ramforge:// URL
   - verify-report Enforce CI pass/fail gates against an exported JSON report
 """
 
 import argparse
 import json
+import shlex
 import subprocess
 import sys
 import urllib.parse
@@ -122,6 +124,28 @@ def cmd_run_device(args: argparse.Namespace) -> int:
     return subprocess.run(cmd, check=False).returncode
 
 
+def cmd_run_android(args: argparse.Namespace) -> int:
+    url = build_deep_link(args)
+    cmd = ["adb"]
+    if getattr(args, "device", None):
+        cmd += ["-s", args.device]
+    cmd += [
+        "shell",
+        "am",
+        "start",
+        "-a",
+        "android.intent.action.VIEW",
+        "-W",
+        "-d",
+        shlex.quote(url),
+        BUNDLE_ID,
+    ]
+    if args.dry_run:
+        print("DRY RUN:", " ".join(cmd))
+        return 0
+    return subprocess.run(cmd, check=False).returncode
+
+
 def cmd_verify_report(args: argparse.Namespace) -> int:
     try:
         with open(args.report_json, "r", encoding="utf-8") as f:
@@ -186,7 +210,7 @@ def add_stress_flags(parser: argparse.ArgumentParser) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(prog="ramforge-cli", description="RAMForge iOS 27 Memory Stress CLI & CI Helper")
+    parser = argparse.ArgumentParser(prog="ramforge-cli", description="RAMForge iOS 27 & Android Memory Stress CLI & CI Helper")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_sim = sub.add_parser("run-sim", help="Launch RAMForge automated stress test on iOS Simulator")
@@ -201,6 +225,13 @@ def main() -> int:
     p_dev.add_argument("--dry-run", action="store_true", help="Print command without executing")
     add_stress_flags(p_dev)
     p_dev.set_defaults(func=cmd_run_device)
+
+    p_and = sub.add_parser("run-android", help="Launch RAMForge automated stress test on Android device or emulator via adb")
+    p_and.add_argument("--device", help="Optional adb device serial (passed as adb -s <serial>)")
+    p_and.add_argument("--no-autostart", action="store_true", help="Load configuration without starting automatically")
+    p_and.add_argument("--dry-run", action="store_true", help="Print command without executing")
+    add_stress_flags(p_and)
+    p_and.set_defaults(func=cmd_run_android)
 
     p_dl = sub.add_parser("deep-link", help="Generate reproducible ramforge:// URL")
     p_dl.add_argument("--no-autostart", action="store_true", help="Load configuration without starting automatically")
