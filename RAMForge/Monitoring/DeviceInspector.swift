@@ -6,12 +6,13 @@ enum DeviceInspector {
     static func modelIdentifier() -> String {
         var systemInfo = utsname()
         uname(&systemInfo)
-        let raw = withUnsafePointer(to: &systemInfo.machine) {
-            $0.withMemoryRebound(to: CChar.self, capacity: MemoryLayout.size(ofValue: systemInfo.machine)) {
-                String(validatingUTF8: $0) ?? "Unknown"
+        let machine = systemInfo.machine
+        let capacity = MemoryLayout.size(ofValue: machine)
+        return withUnsafePointer(to: machine) { ptr in
+            ptr.withMemoryRebound(to: CChar.self, capacity: capacity) { cPtr in
+                String(cString: cPtr)
             }
         }
-        return raw
     }
 
     static var isSimulator: Bool {
