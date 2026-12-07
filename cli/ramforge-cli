@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""
+RAMForge Companion CLI for CI & Developer Automation.
+Stdlib-only Python 3 script supporting:
+  - run-sim       Launch RAMForge on an iOS Simulator via xcrun simctl
+  - run-device    Launch RAMForge on a connected iOS 27 device via xcrun devicectl
+  - deep-link     Generate a reproducible ramforge:// URL
+  - verify-report Enforce CI pass/fail gates against an exported JSON report
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+import urllib.parse
+
+
+BUNDLE_ID = "com.starryskyehk.ramforge"
+
+
+def build_launch_args(args: argparse.Namespace) -> list[str]:
+    cli_args = ["--ramforge-auto-run"]
+    if getattr(args, "preset", None):
+        cli_args += ["--preset", args.preset]
+    if getattr(args, "mode", None):
+        cli_args += ["--mode", args.mode]
+    if getattr(args, "target_mb", None) is not None:
+        cli_args += ["--target-mb", str(args.target_mb)]
+    if getattr(args, "step_mb", None) is not None:
+        cli_args += ["--step-mb", str(args.step_mb)]
+    if getattr(args, "step_interval", None) is not None:
+        cli_args += ["--step-interval", str(args.step_interval)]
+    if getattr(args, "duration", None) is not None:
+        cli_args += ["--duration", str(args.duration)]
+    if getattr(args, "threads", None) is not None:
+        cli_args += ["--threads", str(args.threads)]
+    if getattr(args, "touch", None):
+        cli_args += ["--touch", args.touch]
+    if getattr(args, "pattern", None):
+        cli_args += ["--pattern", args.pattern]
+    if getattr(args, "block_size", None):
+        cli_args += ["--block-size", args.block_size]
+    if getattr(args, "export_format", None):
+        cli_args += ["--export-format", args.export_format]
+    if getattr(args, "export_filename", None):
+        cli_args += ["--export-filename", args.export_filename]
+    return cli_args
+
+
+def build_deep_link(args: argparse.Namespace) -> str:
+    params: list[tuple[str, str]] = []
+    if getattr(args, "preset", None):
+        params.append(("preset", args.preset))
+    if getattr(args, "mode", None):
+        params.append(("mode", args.mode))
+    if getattr(args, "target_mb", None) is not None:
+        params.append(("targetMB", str(args.target_mb)))
+    if getattr(args, "step_mb", None) is not None:
+        params.append(("stepMB", str(args.step_mb)))
+    if getattr(args, "step_interval", None) is not None:
+        params.append(("stepInterval", str(args.step_interval)))
+    if getattr(args, "duration", None) is not None:
+        params.append(("duration", str(args.duration)))
+    if getattr(args, "threads", None) is not None:
+        params.append(("threads", str(args.threads)))
+    if getattr(args, "touch", None):
+        params.append(("touch", args.touch))
+    if getattr(args, "pattern", None):
+        params.append(("pattern", args.pattern))
+    if getattr(args, "block_size", None):
+        params.append(("blockSize", args.block_size))
+    if getattr(args, "export_format", None):
+        params.append(("export", args.export_format))
+    params.append(("autostart", "0" if getattr(args, "no_autostart", False) else "1"))
+    return f"ramforge://run?{urllib.parse.urlencode(params)}"
+
+
+def cmd_deep_link(args: argparse.Namespace) -> int:
+    url = build_deep_link(args)
+    print(url)
+    return 0
+
+
+def cmd_run_sim(args: argparse.Namespace) -> int:
+    if args.use_deep_link:
+        url = build_deep_link(args)
+        cmd = ["xcrun", "simctl", "openurl", args.udid, url]
+    else:
+        launch_args = build_launch_args(args)
+        cmd = [
+            "xcrun",
+            "simctl",
+            "launch",
+            "--terminate-running-process",
+            args.udid,
+            BUNDLE_ID,
+            *launch_args,
+        ]
+    if args.dry_run:
+        print("DRY RUN:", " ".join(cmd))
+        return 0
+    return subprocess.run(cmd, check=False).returncode
+
+
+def cmd_run_device(args: argparse.Namespace) -> int:
+    launch_args = build_launch_args(args)
+    cmd = [
+        "xcrun",
+        "devicectl",
+        "device",
+        "process",
+        "launch",
+        "--device",
+        args.device,
+        "--terminate-existing",
+        BUNDLE_ID,
+        *launch_args,
+    ]
+    if args.dry_run:
+        print("DRY RUN:", " ".join(cmd))
+        return 0
+    return subprocess.run(cmd, check=False).returncode
+
+
+def cmd_verify_report(args: argparse.Namespace) -> int:
+    try:
+        with open(args.report_json, "r", encoding="utf-8") as f:
+            report = json.load(f)
+    except Exception as exc:
+        print(f"ERROR: Failed to read report '{args.report_json}': {exc}", file=sys.stderr)
+        return 2
+
+    summary = report.get("summary", {})
+    failures: list[str] = []
+
+    peak_fp = float(summary.get("peakFootprintMB", 0.0))
+    avg_fps = float(summary.get("averageFPS", 0.0))
+    janks = int(summary.get("totalJankCount", 0))
+    warnings = int(summary.get("memoryWarningCount", 0))
+    oom = bool(summary.get("terminatedByOOM", False))
+    leak = report.get("leakAnalysis") or {}
+    leak_verdict = leak.get("verdict")
+
+    if args.max_peak_mb is not None and peak_fp > args.max_peak_mb:
+        failures.append(f"peakFootprintMB {peak_fp:.1f} > max {args.max_peak_mb:.1f}")
+    if args.min_fps is not None and avg_fps < args.min_fps:
+        failures.append(f"averageFPS {avg_fps:.1f} < min {args.min_fps:.1f}")
+    if args.max_janks is not None and janks > args.max_janks:
+        failures.append(f"totalJankCount {janks} > max {args.max_janks}")
+    if args.max_warnings is not None and warnings > args.max_warnings:
+        failures.append(f"memoryWarningCount {warnings} > max {args.max_warnings}")
+    if args.fail_on_oom and oom:
+        failures.append("terminatedByOOM is true")
+    if args.fail_on_leak and leak_verdict == "suspectedLeak":
+        slope = float(leak.get("slopeMBPerCycle", 0.0))
+        failures.append(f"suspectedLeak detected (slope={slope:.3f} MB/cycle)")
+
+    status = {
+        "passed": len(failures) == 0,
+        "title": report.get("title", ""),
+        "peakFootprintMB": round(peak_fp, 2),
+        "averageFPS": round(avg_fps, 2),
+        "totalJankCount": janks,
+        "memoryWarningCount": warnings,
+        "terminatedByOOM": oom,
+        "leakVerdict": leak_verdict,
+        "failures": failures,
+    }
+    print(json.dumps(status, indent=2))
+    return 0 if not failures else 1
+
+
+def add_stress_flags(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--preset", help="Preset name (light, medium, heavy, endurance1h, leakDetection, fragmentation, lowMemory, oomSafe)")
+    parser.add_argument("--mode", help="StressMode name (fixed, stepRamp, pulse, endurance, leakDetection, fragmentation, lowMemoryBehavior, oomBoundary, customScript)")
+    parser.add_argument("--target-mb", type=int, help="Target memory in MB")
+    parser.add_argument("--step-mb", type=int, help="Step increment in MB")
+    parser.add_argument("--step-interval", type=float, help="Step interval in seconds")
+    parser.add_argument("--duration", type=int, help="Duration in seconds")
+    parser.add_argument("--threads", type=int, help="Worker thread count (1-16)")
+    parser.add_argument("--touch", choices=["none", "page", "full", "zero"], help="Touch pages policy")
+    parser.add_argument("--pattern", choices=["idle", "seqWrite", "randRead", "memcpy", "memset", "mixed"], help="R/W access pattern")
+    parser.add_argument("--block-size", choices=["small64KB", "medium2MB", "large32MB", "mixed", "custom"], help="Block size strategy")
+    parser.add_argument("--export-format", choices=["json", "csv", "pdf"], default="json", help="Auto-export format after run")
+    parser.add_argument("--export-filename", help="Optional custom export file name")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="ramforge-cli", description="RAMForge iOS 27 Memory Stress CLI & CI Helper")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_sim = sub.add_parser("run-sim", help="Launch RAMForge automated stress test on iOS Simulator")
+    p_sim.add_argument("--udid", default="booted", help="Simulator UDID or 'booted'")
+    p_sim.add_argument("--use-deep-link", action="store_true", help="Trigger via ramforge:// URL instead of launch args")
+    p_sim.add_argument("--dry-run", action="store_true", help="Print command without executing")
+    add_stress_flags(p_sim)
+    p_sim.set_defaults(func=cmd_run_sim)
+
+    p_dev = sub.add_parser("run-device", help="Launch RAMForge automated stress test on physical iOS 27 device via devicectl")
+    p_dev.add_argument("--device", required=True, help="Device identifier / UDID")
+    p_dev.add_argument("--dry-run", action="store_true", help="Print command without executing")
+    add_stress_flags(p_dev)
+    p_dev.set_defaults(func=cmd_run_device)
+
+    p_dl = sub.add_parser("deep-link", help="Generate reproducible ramforge:// URL")
+    p_dl.add_argument("--no-autostart", action="store_true", help="Load configuration without starting automatically")
+    add_stress_flags(p_dl)
+    p_dl.set_defaults(func=cmd_deep_link)
+
+    p_ver = sub.add_parser("verify-report", help="Validate exported JSON report against CI pass/fail thresholds")
+    p_ver.add_argument("report_json", help="Path to exported RAMForge JSON report")
+    p_ver.add_argument("--max-peak-mb", type=float, help="Fail if peakFootprintMB exceeds this threshold")
+    p_ver.add_argument("--min-fps", type=float, help="Fail if averageFPS drops below this threshold")
+    p_ver.add_argument("--max-janks", type=int, help="Fail if totalJankCount exceeds this threshold")
+    p_ver.add_argument("--max-warnings", type=int, help="Fail if memoryWarningCount exceeds this threshold")
+    p_ver.add_argument("--fail-on-oom", action="store_true", help="Fail if terminatedByOOM is true")
+    p_ver.add_argument("--fail-on-leak", action="store_true", help="Fail if leakAnalysis.verdict == suspectedLeak")
+    p_ver.set_defaults(func=cmd_verify_report)
+
+    args = parser.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

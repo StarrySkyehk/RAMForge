@@ -1,0 +1,271 @@
+/* RAMForge Simplified Chinese Localization */
+
+"app.name" = "RAMForge";
+"app.tagline" = "iOS 27 内存与系统压力实验室";
+
+/* Tabs */
+"tab.monitor" = "监控";
+"tab.stress" = "压测";
+"tab.reports" = "报告";
+"tab.guide" = "指南";
+"tab.settings" = "设置";
+
+/* Common */
+"common.start" = "开始测试";
+"common.stop" = "停止";
+"common.pause" = "暂停";
+"common.resume" = "继续";
+"common.emergency_release" = "紧急释放";
+"common.cancel" = "取消";
+"common.confirm" = "确认";
+"common.copy" = "复制";
+"common.copied" = "已复制";
+"common.share" = "分享";
+"common.export" = "导出";
+"common.import" = "导入";
+"common.delete" = "删除";
+"common.clear_all" = "清空";
+"common.save" = "保存";
+"common.load" = "加载";
+"common.run" = "运行";
+"common.rerun" = "复现运行";
+"common.done" = "完成";
+"common.search" = "搜索";
+"common.yes" = "是";
+"common.no" = "否";
+"common.mb" = "MB";
+"common.gb" = "GB";
+"common.seconds_short" = "秒";
+"common.minutes_short" = "分";
+
+/* Status */
+"status.idle" = "空闲";
+"status.running" = "压测中";
+"status.paused" = "已暂停";
+"status.stopping" = "停止中";
+"status.completed" = "已完成";
+"status.safety_stopped" = "安全保护停止";
+"status.oom_recovered" = "已恢复 OOM 记录";
+
+/* Dashboard */
+"dashboard.title" = "实时遥测";
+"dashboard.density.simple" = "简洁";
+"dashboard.density.full" = "全部";
+"dashboard.oom_banner.title" = "上次测试触发了系统 Jetsam (OOM)";
+"dashboard.oom_banner.body" = "崩前记录物理足迹：%.1f MB（分配目标：%.0f MB），系统重启后已自动恢复并保存完整报告。";
+"dashboard.oom_banner.dismiss" = "忽略";
+"dashboard.oom_banner.view_report" = "查看报告";
+"dashboard.gauge.footprint" = "应用物理足迹";
+"dashboard.gauge.headroom" = "Jetsam 余量";
+"dashboard.gauge.ceiling" = "预估上限";
+"dashboard.gauge.sim_note" = "模拟器环境（无 Jetsam 限额）";
+"dashboard.quick_actions" = "快速预设";
+"dashboard.charts.title" = "实时曲线";
+"dashboard.charts.overlay" = "压力目标与系统响应叠加图";
+"dashboard.charts.swap_bw" = "Swap / 内存压缩与读写带宽";
+"dashboard.charts.cpu_fps_thermal" = "CPU、前台帧率与温控";
+"dashboard.charts.series.target" = "目标压力";
+"dashboard.charts.series.footprint" = "物理足迹 (iOS PSS)";
+"dashboard.charts.series.sys_avail" = "系统可用";
+"dashboard.charts.series.rss" = "RSS";
+"dashboard.charts.series.swap_comp" = "Swap / 压缩";
+"dashboard.charts.series.cpu" = "应用 CPU %";
+"dashboard.charts.series.fps" = "帧率 FPS";
+"dashboard.timeline.title" = "事件时间线";
+"dashboard.timeline.empty" = "暂无事件日志。开始压测后将在此记录低内存警告、压力变更与保护触发节点。";
+"dashboard.timeline.filter.all" = "全部";
+
+/* Metrics */
+"metric.footprint" = "物理足迹 (iOS PSS)";
+"metric.rss" = "RSS 常驻内存";
+"metric.vsz" = "VSZ 虚拟地址";
+"metric.compressed" = "应用压缩页";
+"metric.proc_avail" = "Jetsam 剩余配额";
+"metric.sys_avail" = "系统可用内存";
+"metric.swap_used" = "Swap / Pageouts";
+"metric.app_cpu" = "应用 CPU";
+"metric.sys_cpu" = "系统 CPU";
+"metric.fps" = "前台帧率 FPS";
+"metric.janks" = "卡顿 / 掉帧";
+"metric.bandwidth" = "内存带宽";
+"metric.latency" = "访问延迟";
+"metric.thermal" = "温控状态";
+"metric.battery" = "电池电量";
+"metric.oom_count" = "OOM 次数";
+"metric.peak_footprint" = "峰值足迹";
+"metric.avg_footprint" = "平均足迹";
+"metric.min_available" = "最低可用内存";
+"metric.avg_fps" = "平均帧率";
+"metric.min_fps" = "最低帧率";
+"metric.duration" = "耗时";
+"metric.warnings" = "低内存警告";
+
+/* Thermal */
+"thermal.nominal" = "正常";
+"thermal.fair" = "温热";
+"thermal.serious" = "过热降频";
+"thermal.critical" = "严重过热";
+
+/* Stress Control */
+"stress.title" = "压力工坊";
+"stress.presets" = "预设场景";
+"stress.mode" = "测试模式";
+"stress.parameters" = "模式参数";
+"stress.memory_strategy" = "分配块与页写入策略";
+"stress.concurrency_rw" = "多线程与读写模式";
+"stress.joint_compute" = "CPU / Metal GPU 联合压力";
+"stress.safety_guards" = "安全保护阈值";
+"stress.config_sharing" = "配置复现与导出";
+"stress.copy_json" = "复制配置 JSON";
+"stress.copy_deeplink" = "复制复现链接";
+"stress.paste_json" = "粘贴配置 JSON";
+"stress.edit_script" = "打开自定义曲线脚本编辑器";
+
+/* Modes */
+"mode.fixed" = "固定内存占用";
+"mode.stepRamp" = "阶梯加压";
+"mode.pulse" = "脉冲 / 峰值";
+"mode.endurance" = "持续稳定";
+"mode.leakDetection" = "内存泄漏检测";
+"mode.fragmentation" = "内存碎片化";
+"mode.lowMemoryBehavior" = "低内存行为";
+"mode.oomBoundary" = "OOM 边界逼近";
+"mode.customScript" = "自定义脚本";
+
+"mode.desc.fixed" = "分配指定大小（如 256MB / 1GB / 自定义）并保持占用。";
+"mode.desc.stepRamp" = "每 N 秒增加 X MB，直到目标值或触发安全保护自动停止。";
+"mode.desc.pulse" = "反复快速分配并释放，模拟真实业务内存剧烈波动。";
+"mode.desc.endurance" = "长时间维持压力（10分钟/1小时+）并定期重触页面，防止被系统压缩回收。";
+"mode.desc.leakDetection" = "循环分配与释放，对每次释放后的 RSS/足迹基线做线性回归检测泄漏趋势。";
+"mode.desc.fragmentation" = "混合块分配并隔块释放制造空洞，统计连续大块分配失败率。";
+"mode.desc.lowMemoryBehavior" = "温和逼近系统低内存警戒线，观测压缩页激增、掉帧及释放后恢复表现。";
+"mode.desc.oomBoundary" = "小步长逼近系统 Jetsam 上限；默认安全模式会在崩溃前自动保护停止。";
+"mode.desc.customScript" = "使用行式 DSL 或 JSON 编排任意多阶段加压曲线。";
+
+/* Presets */
+"preset.light" = "轻度预热";
+"preset.medium" = "中度负载";
+"preset.heavy" = "重度加压";
+"preset.endurance1h" = "1小时稳定性";
+"preset.leakDetection" = "泄漏探测";
+"preset.fragmentation" = "碎片压力";
+"preset.lowMemory" = "低内存行为";
+"preset.oomSafe" = "OOM 安全探底";
+
+/* Control labels */
+"param.target_mb" = "目标内存";
+"param.duration_sec" = "持续时间";
+"param.step_inc_mb" = "阶梯增量";
+"param.step_interval_sec" = "阶梯间隔";
+"param.pulse_base_mb" = "基线占用";
+"param.pulse_peak_mb" = "峰值占用";
+"param.pulse_high_sec" = "峰值保持";
+"param.pulse_low_sec" = "谷值保持";
+"param.pulse_cycles" = "脉冲周期数";
+"param.retouch_sec" = "页面重触间隔";
+"param.leak_cycles" = "探测周期数";
+"param.leak_chunk_mb" = "单轮分配量";
+"param.leak_settle_sec" = "释放后静置";
+"param.leak_sim_demo" = "模拟真实泄漏（演示回归判定）";
+"param.frag_rounds" = "碎片化轮数";
+"param.frag_probe_mb" = "连续探测块";
+"param.block_size" = "分配块大小";
+"param.custom_block_kb" = "自定义块 (KB)";
+"param.allocator" = "底层分配器";
+"param.touch_strategy" = "Touch Pages 策略";
+"param.threads" = "并发线程数";
+"param.access_pattern" = "读写混合模式";
+"param.enable_cpu" = "开启 CPU 多核压力";
+"param.cpu_intensity" = "CPU 占空比";
+"param.enable_gpu" = "开启 Metal GPU 压力";
+"param.gpu_intensity" = "GPU 占空比";
+"param.gpu_buffer_mb" = "GPU 共享缓冲区";
+"param.stop_warning" = "收到低内存警告时自动停止";
+"param.stop_critical" = "系统 Critical 压力时自动停止";
+"param.min_headroom_mb" = "最小 Jetsam 安全余量";
+"param.stop_thermal" = "严重过热时自动停止";
+"param.oom_safe_mode" = "OOM 安全模式（崩前自动保护）";
+
+"oom.unsafe_alert.title" = "关闭 OOM 安全模式？";
+"oom.unsafe_alert.body" = "关闭安全模式后，RAMForge 将绕过余量保护持续加压直至被 iOS Jetsam 强杀。每步都会持久化检查点，下次启动时会自动恢复崩溃瞬间的内存上限报告。";
+"oom.unsafe_alert.confirm" = "确认开启真实极限探测";
+
+/* Enum labels */
+"block.small64KB" = "小块 (64 KB)";
+"block.medium2MB" = "中块 (2 MB)";
+"block.large32MB" = "大块 (32 MB)";
+"block.mixed" = "混合块 (64KB–16MB)";
+"block.custom" = "自定义大小";
+
+"alloc.malloc" = "malloc";
+"alloc.posixMemalign" = "posix_memalign";
+"alloc.vmAllocate" = "vm_allocate";
+
+"touch.none" = "仅虚拟保留（不读写）";
+"touch.writePerPage" = "写入每页（16KB 不可压缩）";
+"touch.fullRandom" = "全量随机写入（防压缩）";
+"touch.zeroFill" = "全零填充（memset 0）";
+
+"rw.idleHold" = "静默保持";
+"rw.sequentialWrite" = "顺序写入";
+"rw.randomRead" = "随机读取（测延迟）";
+"rw.memcpyBench" = "memcpy 带宽测试";
+"rw.memsetBench" = "memset 填充测试";
+"rw.mixedRW" = "读写混合压测";
+
+/* Script Editor */
+"script.title" = "自定义加压曲线脚本";
+"script.templates" = "内置模板";
+"script.syntax_ok" = "语法有效（共 %d 个阶段，预计 %.0f 秒）";
+"script.preview_chart" = "加压曲线实时预览";
+"script.help_hint" = "支持指令：ALLOC <N>MB [touch=none|page|full|zero] [pattern=idle|seqWrite|randRead|memcpy|memset|mixed]、HOLD <N>s、RAMP +<N>MB every <N>s to <N>MB、PULSE <N>MB high <N>s low <N>s cycles <N>、CPU <N>% GPU <N>%、FREE <N>MB | FREE ALL";
+
+/* Reports */
+"reports.title" = "测试报告";
+"reports.empty.title" = "暂无测试报告";
+"reports.empty.body" = "运行任意内存压测即可自动生成支持 PDF / CSV / JSON 导出的报告；也可从其他设备导入 JSON 报告进行跨设备对比。";
+"reports.compare" = "对比";
+"reports.compare_pick" = "选择 2 份报告进行对比 (%d/2)";
+"reports.compare_action" = "开始对比";
+"reports.import_json" = "导入 JSON";
+"reports.detail.title" = "报告详情";
+"reports.detail.device" = "设备与系统环境";
+"reports.detail.summary" = "核心结论摘要";
+"reports.detail.config" = "测试参数配置";
+"reports.detail.leak_analysis" = "泄漏线性回归分析";
+"reports.detail.frag_analysis" = "内存碎片化统计";
+"reports.detail.oom_analysis" = "OOM 边界分析";
+"reports.detail.export_share" = "导出与分享";
+"reports.export.pdf" = "导出 PDF";
+"reports.export.csv" = "导出 CSV";
+"reports.export.json" = "导出 JSON";
+"reports.comparison.title" = "多报告对比分析";
+"reports.comparison.baseline" = "基准报告 (A)";
+"reports.comparison.candidate" = "对比报告 (B)";
+"reports.comparison.delta" = "差异 (B - A)";
+"reports.comparison.overlay" = "物理足迹趋势叠加对比";
+
+"leak.verdict.noLeak" = "未检测到明显泄漏";
+"leak.verdict.minorDrift" = "轻微基线漂移";
+"leak.verdict.suspectedLeak" = "疑似存在内存泄漏";
+
+/* Guide */
+"guide.title" = "指标科普与平台限制";
+"guide.section.glossary" = "指标原理与名词解释";
+"guide.section.compatibility" = "iOS / iPadOS 平台限制提示";
+"guide.section.roadmap" = "建议的 MVP 演进路线";
+
+/* Settings */
+"settings.title" = "设置";
+"settings.appearance" = "界面外观";
+"settings.appearance.system" = "跟随系统";
+"settings.appearance.light" = "浅色模式";
+"settings.appearance.dark" = "深色模式";
+"settings.language" = "显示语言";
+"settings.dashboard_density" = "默认仪表盘模式";
+"settings.sampling" = "监控采样间隔";
+"settings.keep_awake" = "压测时保持屏幕常亮";
+"settings.oom_stats" = "OOM 统计";
+"settings.reset_oom" = "重置累计 OOM 计数";
+"settings.automation" = "CLI / CI 自动化与深链接 API";
+"settings.about" = "关于 RAMForge";

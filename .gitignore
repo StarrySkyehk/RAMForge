@@ -1,0 +1,23 @@
+# Xcode & XcodeGen generated artifacts
+*.xcodeproj
+*.xcworkspace
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# User / OS files
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.moved-aside
+
+# Local secrets / signing
+*.p12
+*.mobileprovision
+RAMForge/RAMForge.entitlements
+
+# Python cache
+__pycache__/
+*.pyc

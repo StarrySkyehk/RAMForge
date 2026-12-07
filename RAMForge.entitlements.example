@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	Optional Apple Developer Entitlements for testing upper-bound Jetsam ceilings
+	on high-RAM iPhones and iPads (requires a paid Apple Developer account & provisioning profile).
+	To enable:
+	1. Copy this file to RAMForge/RAMForge.entitlements
+	2. Add CODE_SIGN_ENTITLEMENTS: RAMForge/RAMForge.entitlements to project.yml
+	3. Enable the corresponding capabilities in the Apple Developer Portal
+	-->
+	<key>com.apple.developer.kernel.increased-memory-limit</key>
+	<true/>
+	<key>com.apple.developer.kernel.extended-virtual-addressing</key>
+	<true/>
+</dict>
+</plist>
