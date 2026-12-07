@@ -1,0 +1,51 @@
+{
+  "name": "RAMForge Official Source",
+  "identifier": "com.starryskyehk.ramforge.source",
+  "subtitle": "Open-source iOS 27 memory stress testing & Mach telemetry lab",
+  "description": "Official AltStore & SideStore repository for RAMForge — a native iOS 17–27+ memory stress, Jetsam OOM boundary, leak regression, and Metal GPU benchmark app.",
+  "iconURL": "https://starryskyehk.github.io/RAMForge_Ios/assets/icon.png",
+  "headerURL": "https://starryskyehk.github.io/RAMForge_Ios/og-preview.png",
+  "website": "https://starryskyehk.github.io/RAMForge_Ios/",
+  "tintColor": "#22D3EE",
+  "apps": [
+    {
+      "name": "RAMForge",
+      "bundleIdentifier": "com.starryskyehk.ramforge",
+      "developerName": "StarrySkyehk",
+      "subtitle": "iOS 27 Memory Stress & Mach Telemetry Lab",
+      "localizedDescription": "RAMForge is a native iOS 27 / iPadOS memory pressure and system benchmark suite built with SwiftUI, C/Mach kernel telemetry, and Metal GPU compute kernels.\n\n• 9 Stress Modes: Fixed (256MB/1GB/Custom), Step Ramp, Pulse/Spike, 1h Endurance, Linear-Regression Leak Detection, Checkerboard Fragmentation, Low-Memory Probe, Jetsam OOM Boundary (Safe Mode + Crash Recovery), Custom DSL/JSON Curve Script.\n• xorshift64* Non-Compressible Page Touching: Defeats Apple VM Compressor zero-page optimization.\n• Real-Time Telemetry: phys_footprint (iOS PSS), RSS, VSZ, os_proc_available_memory(), vm.swapusage, CPU%, 120Hz CADisplayLink FPS/Janks, Thermal & Battery.\n• Export & Compare: One-tap PDF (with vector chart), CSV, JSON export, cross-device comparison, and ramforge:// deep-link reproduction.",
+      "iconURL": "https://starryskyehk.github.io/RAMForge_Ios/assets/icon.png",
+      "tintColor": "#22D3EE",
+      "category": "developer",
+      "screenshotURLs": [
+        "https://starryskyehk.github.io/RAMForge_Ios/assets/preview-showcase.png"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "date": "2026-12-07",
+          "localizedDescription": "Initial v1.0.0 release compiled with Xcode 27.2 / iOS 27.2 SDK. Includes 9 stress modes, Mach telemetry, CADisplayLink 120Hz FPS monitor, PDF/CSV/JSON exports, and CI CLI automation.",
+          "downloadURL": "https://github.com/StarrySkyehk/RAMForge_Ios/releases/download/v1.0.0/RAMForge-iOS27-unsigned.ipa",
+          "size": 1500876,
+          "minOSVersion": "17.0",
+          "sha256": "5839690f7a5d376be843c0b9437e18188b3f002332148c4296d099c916861b7a"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": [
+    {
+      "title": "RAMForge v1.0.0 Released for iOS 27",
+      "identifier": "ramforge-v1-0-0",
+      "caption": "Native iOS 27 memory stress laboratory with Jetsam OOM boundary probe, leak regression, Metal GPU load, and PDF/CSV/JSON exports.",
+      "date": "2026-12-07",
+      "tintColor": "#22D3EE",
+      "appID": "com.starryskyehk.ramforge",
+      "notify": true
+    }
+  ]
+}

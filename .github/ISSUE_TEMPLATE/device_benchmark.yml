@@ -1,0 +1,44 @@
+name: Device Benchmark / 真机内存与 Jetsam 上限实测分享
+description: Share your iPhone / iPad RAM stress & Jetsam OOM ceiling results with the community
+title: "[Benchmark]: "
+labels: ["benchmark"]
+body:
+  - type: markdown
+    attributes:
+      value: Share your real-device RAMForge benchmark (iOS Jetsam ceiling, memory bandwidth, thermal behavior) to help others compare devices and iOS versions.
+  - type: input
+    id: model
+    attributes:
+      label: Device Model / 设备型号
+      placeholder: e.g., iPhone 17 Pro Max / iPad Pro 13 (M5)
+    validations:
+      required: true
+  - type: input
+    id: ios_ver
+    attributes:
+      label: iOS / iPadOS Version
+      placeholder: e.g., iOS 27.2
+    validations:
+      required: true
+  - type: input
+    id: physical_ram
+    attributes:
+      label: Physical RAM (GB) / 物理内存
+      placeholder: e.g., 12 GB
+    validations:
+      required: true
+  - type: input
+    id: oom_ceiling
+    attributes:
+      label: Measured Jetsam Footprint Ceiling (MB) / 实测单进程上限
+      placeholder: e.g., 5840 MB (Safe Mode / True OOM)
+  - type: input
+    id: bandwidth
+    attributes:
+      label: Peak Bandwidth (MB/s) & Random Read Latency (ns)
+      placeholder: e.g., 38500 MB/s · 42 ns
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes & Exported Summary JSON (Optional)
+      placeholder: Share thermal throttling observations, FPS drops, or exported summary JSON.
