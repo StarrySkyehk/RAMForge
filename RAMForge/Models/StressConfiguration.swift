@@ -97,7 +97,7 @@ enum TouchPageStrategy: String, CaseIterable, Identifiable, Codable, Sendable {
 
     static func parse(_ token: String) -> TouchPageStrategy? {
         switch token.lowercased() {
-        case "none", "virtual": return .none
+        case "none", "virtual": return TouchPageStrategy.none
         case "page", "writeperpage", "perpage", "per-page": return .writePerPage
         case "full", "fullrandom", "random": return .fullRandom
         case "zero", "zerofill", "memset0": return .zeroFill

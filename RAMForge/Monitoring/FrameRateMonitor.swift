@@ -3,6 +3,7 @@ import QuartzCore
 
 @MainActor
 final class FrameRateMonitor {
+    @MainActor
     private final class DisplayLinkProxy: NSObject {
         weak var owner: FrameRateMonitor?
 

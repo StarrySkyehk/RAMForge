@@ -122,11 +122,16 @@ final class AllocationPool: @unchecked Sendable {
                     idx += workers
                 }
 
+                let chunksToCommit = localChunks
+                let addedToCommit = localAdded
+                let attemptsToCommit = localAttempts
+                let failuresToCommit = localFailures
+
                 resultsLock.withLock { st in
-                    st.chunks.append(contentsOf: localChunks)
-                    st.added += localAdded
-                    st.attempts += localAttempts
-                    st.failures += localFailures
+                    st.chunks.append(contentsOf: chunksToCommit)
+                    st.added += addedToCommit
+                    st.attempts += attemptsToCommit
+                    st.failures += failuresToCommit
                 }
                 group.leave()
             }
@@ -178,10 +183,11 @@ final class AllocationPool: @unchecked Sendable {
             _ = rf_block_touch(ptr, sizeBytes, touchStrategy.cValue, UInt64(Date().timeIntervalSince1970 * 1000))
         }
 
+        let addr = UInt(bitPattern: ptr)
         lock.withLock { st in
             let chunk = AllocatedChunk(
                 id: st.nextId,
-                address: UInt(bitPattern: ptr),
+                address: addr,
                 size: sizeBytes,
                 allocator: allocator
             )
@@ -319,9 +325,11 @@ final class AllocationPool: @unchecked Sendable {
                 }
 
                 if res.operations > 0 {
+                    let bw = res.bandwidth_mbps
+                    let lat = res.avg_latency_ns
                     aggLock.withLock { st in
-                        st.sumBW += res.bandwidth_mbps
-                        st.sumLat += res.avg_latency_ns
+                        st.sumBW += bw
+                        st.sumLat += lat
                         st.count += 1
                     }
                 }

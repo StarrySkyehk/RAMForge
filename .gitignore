@@ -17,3 +17,7 @@ xcuserdata/
 *.p12
 *.mobileprovision
 RAMForge/RAMForge.entitlements
+
+# Python cache
+__pycache__/
+*.pyc
