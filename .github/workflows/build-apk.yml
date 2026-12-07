@@ -1,0 +1,218 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - "feat/**"
+    tags:
+      - "v*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    name: Build, Test & Package Signed Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Configure Android SDK, NDK & Build-Tools
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+          if [ -d "$SDK_ROOT/ndk/27.3.13750724" ]; then
+            NDK_VER="27.3.13750724"
+          else
+            NDK_VER="$(ls -1 "$SDK_ROOT/ndk" | sort -V | tail -n 1)"
+          fi
+          echo "Using ANDROID_NDK_VERSION=$NDK_VER"
+          echo "ANDROID_NDK_VERSION=$NDK_VER" >> "$GITHUB_ENV"
+
+          BUILD_TOOLS_DIR="$(ls -1d "$SDK_ROOT/build-tools"/* | sort -V | tail -n 1)"
+          echo "Using build-tools: $BUILD_TOOLS_DIR"
+          echo "$BUILD_TOOLS_DIR" >> "$GITHUB_PATH"
+
+          SDKMANAGER=""
+          if [ -x "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          elif command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_ROOT/platforms/android-35" ]; then
+              "$SDKMANAGER" "platforms;android-35"
+            fi
+          fi
+
+          ls -la "$SDK_ROOT/platforms"
+          ls -la "$SDK_ROOT/ndk"
+          cmake --version
+
+      - name: Verify C/JNI Syntax & Resources
+        run: |
+          gcc -fsyntax-only -Wall -Wextra \
+            -I"$JAVA_HOME/include" \
+            -I"$JAVA_HOME/include/linux" \
+            android/app/src/main/cpp/ramforge_native.c
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          for path in [
+              "android/app/src/main/AndroidManifest.xml",
+              "android/app/src/main/res/xml/file_paths.xml",
+              "android/app/src/main/res/values/themes.xml",
+              "android/app/src/main/res/values/strings.xml",
+          ]:
+              ET.parse(path)
+              print(f"XML OK: {path}")
+          PY
+
+      - name: Run Android Unit Tests (testDebugUnitTest)
+        run: |
+          gradle -p android testDebugUnitTest --stacktrace --no-daemon
+
+      - name: Build Release APK
+        run: |
+          gradle -p android assembleRelease --stacktrace --no-daemon
+          find android/app/build/outputs/apk/release -maxdepth 2 -type f
+
+      - name: Align, Sign & Verify RAMForge-Android.apk
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p build/apk
+
+          RAW_APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            RAW_APK="$(find android/app/build/outputs/apk/release -name '*.apk' | head -n 1)"
+          fi
+          test -f "$RAW_APK"
+          echo "Raw release APK: $RAW_APK"
+
+          ALIGNED_APK="build/apk/RAMForge-Android-aligned.apk"
+          SIGNED_APK="build/apk/RAMForge-Android.apk"
+
+          if zipalign 2>&1 | grep -q -- "-P <pagesize_kb>"; then
+            echo "Applying 16KB page alignment via zipalign -P 16 -f 4..."
+            zipalign -P 16 -f 4 "$RAW_APK" "$ALIGNED_APK"
+            ALIGN_CHECK_FLAG="-P 16"
+          else
+            echo "Applying 4KB page alignment via zipalign -p -f 4..."
+            zipalign -p -f 4 "$RAW_APK" "$ALIGNED_APK"
+            ALIGN_CHECK_FLAG="-p"
+          fi
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ]; then
+            echo "Signing with configured repository keystore secret..."
+            KEYSTORE_PATH="$RUNNER_TEMP/release.keystore"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+            KEY_ALIAS="$ANDROID_KEY_ALIAS"
+            KEY_PASS="${ANDROID_KEY_PASSWORD:-$ANDROID_KEYSTORE_PASSWORD}"
+          else
+            echo "No signing keystore secrets configured — generating CI RSA-2048 release keystore..."
+            KEYSTORE_PATH="$RUNNER_TEMP/ramforge-ci-release.jks"
+            KS_PASS="ramforge-release-2026"
+            KEY_ALIAS="ramforge"
+            KEY_PASS="$KS_PASS"
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype JKS \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias "$KEY_ALIAS" \
+              -storepass "$KS_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=RAMForge, OU=StarrySkyehk, O=RAMForge, L=Unknown, ST=Unknown, C=US"
+          fi
+
+          apksigner sign \
+            --ks "$KEYSTORE_PATH" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$KS_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+
+          rm -f "$ALIGNED_APK"
+
+          echo "=== Verifying APK Signature ==="
+          apksigner verify --verbose "$SIGNED_APK"
+
+          echo "=== Verifying Zip Alignment ==="
+          zipalign -c $ALIGN_CHECK_FLAG -v 4 "$SIGNED_APK" | tail -n 15
+
+          echo "=== Verifying Native .so ABIs ==="
+          ZIP_LIST="$(unzip -l "$SIGNED_APK")"
+          echo "$ZIP_LIST" | grep "\.so$"
+          echo "$ZIP_LIST" | grep -q "lib/arm64-v8a/libramforge_native.so"
+          echo "$ZIP_LIST" | grep -q "lib/armeabi-v7a/libramforge_native.so"
+          echo "$ZIP_LIST" | grep -q "lib/x86_64/libramforge_native.so"
+
+          echo "=== Inspecting aapt2 Badging ==="
+          BADGING="$(aapt2 dump badging "$SIGNED_APK")"
+          echo "$BADGING" | head -n 40
+          echo "$BADGING" | grep -q "name='com.starryskyehk.ramforge'"
+
+          echo "=== Generating SHA-256 Checksum ==="
+          (cd build/apk && sha256sum RAMForge-Android.apk > SHA256SUMS-android.txt && cat SHA256SUMS-android.txt)
+          ls -lh build/apk/RAMForge-Android.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAMForge-Android-APK
+          path: |
+            build/apk/RAMForge-Android.apk
+            build/apk/SHA256SUMS-android.txt
+          retention-days: 90
+
+      - name: Upload Unit Test Reports (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAMForge-Android-TestReports
+          path: |
+            android/app/build/reports/tests
+            android/app/build/test-results
+          retention-days: 14
+
+      - name: Publish GitHub Release on Tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/apk/RAMForge-Android.apk
+            build/apk/SHA256SUMS-android.txt
+          fail_on_unmatched_files: true
